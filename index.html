@@ -72,7 +72,7 @@ let page="home",filter="الكل",searchTerm="";
 const navItems=[["home","الرئيسية","⌂"],["about","من نحن","✦"],["programs","برامجنا","🌱"],["campaigns","حملاتنا","💛"],["impact","أثرنا","♥"],["guide","دليل الفريق","☏"]];
 const programFilters=["الكل","صحي","تعليمي","غذائي","سكني","تكافلي","مجتمعي"];
 function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function nav(){ $("nav").innerHTML=navItems.map(([id,label,ic])=>'<button class="'+(page===id?'active':'')+'" onclick="go(\''+id+'\')">'+ic+' '+label+'</button>').join("")}
+function nav(){ $("nav").innerHTML=navItems.map(([id,label,ic])=>'<button class="'+(page===id?'active':'')+'" onclick="go(\''+id+'\')">'+ic+' '+label+'</button>').join("")+(currentProfile?'<button class="logout-btn" onclick="logout()">تسجيل الخروج</button>':'')}
 function go(p){page=p;filter="الكل";searchTerm="";nav();if(p==="home")home();else if(p==="about")about();else if(p==="programs")programs();else if(p==="campaigns")listing("الحملات والمبادرات","حملات ومبادرات صنعت فرقًا في حياة الناس","💛");else if(p==="impact")impact();else guide();window.scrollTo({top:0,behavior:"smooth"})}
 function stats(){return '<div class="quickstats"><div class="stat"><b>2022</b><span>عام تأسيس المؤسسة</span></div><div class="stat"><b>4</b><span>محاور للأمان المجتمعي</span></div><div class="stat"><b>5,000</b><span>وجبة في مبادرة سكة خير</span></div><div class="stat"><b>5</b><span>محافظات شملتها المبادرة</span></div></div>'}
 function tile(icon,title,desc,action,count){return '<button class="tile" onclick="'+action+'"><span class="symbol">'+icon+'</span><h3>'+title+'</h3><p>'+desc+'</p>'+(count?'<span class="count">'+count+'</span>':'')+'</button>'}
