@@ -1,4 +1,36 @@
 -- Bank El-Kheir private knowledge migration
+-- Helper functions: active employee and manager checks
+CREATE OR REPLACE FUNCTION public.is_active_user()
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.profiles
+    WHERE id = auth.uid()
+      AND is_active = true
+  );
+$$;
+
+CREATE OR REPLACE FUNCTION public.is_manager()
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.profiles
+    WHERE id = auth.uid()
+      AND role = 'manager'
+      AND is_active = true
+  );
+$$;
+
 -- Run this file in the Supabase SQL Editor for project pfbkczczcwpmwjmfwlim.
 CREATE TABLE IF NOT EXISTS public.knowledge_library (
   id integer PRIMARY KEY CHECK (id = 1),
