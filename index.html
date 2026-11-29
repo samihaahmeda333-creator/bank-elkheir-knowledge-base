@@ -12,6 +12,8 @@
 
 .login-wrap{min-height:68vh;display:grid;place-items:center;padding:35px 12px}.login-card{width:min(100%,480px);background:#fff;border:1px solid var(--line);border-radius:26px;padding:34px;box-shadow:0 18px 55px #123f4812;text-align:right}.login-mark{width:58px;height:58px;border-radius:19px;background:linear-gradient(135deg,var(--teal),var(--green));display:grid;place-items:center;color:white;font-size:30px;margin-bottom:15px}.login-kicker{font-size:13px;color:var(--teal);font-weight:900}.login-card h1{font-size:27px;color:var(--deep);margin:5px 0}.login-card p{color:var(--muted);margin:4px 0 22px}.login-card label{display:block;font-size:14px;color:var(--deep);font-weight:800;margin:13px 0 5px}.login-card input{width:100%;border:1px solid #dce7e0;border-radius:12px;padding:12px 14px;outline:none;background:#fffdf8}.login-card input:focus{border-color:var(--teal);box-shadow:0 0 0 3px #147d7218}.login-submit{width:100%;margin-top:20px}.login-submit:disabled{opacity:.65;cursor:wait}.login-message{min-height:28px;color:#a04437;font-size:13px;margin-top:10px}.login-card small{display:block;color:var(--muted);font-size:12px;margin-top:10px}.login-loading{margin:70px auto;text-align:center;color:var(--muted);font-weight:800}.logout-btn{background:#fff0e8!important;color:#914f40!important}.hidden{display:none!important}
 
+
+.admin-panel{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px;margin:22px 0;box-shadow:0 8px 24px #123f4808}.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.admin-box{background:#f8fbf8;border:1px solid #dcebe2;border-radius:17px;padding:19px}.admin-box h3{margin:0 0 8px;color:var(--deep);font-size:20px}.admin-box p{margin:0 0 13px;color:var(--muted);font-size:14px}.admin-box label{display:block;font-size:14px;font-weight:800;color:var(--deep);margin:10px 0 4px}.admin-box input{width:100%;border:1px solid #dce7e0;border-radius:11px;padding:10px 12px;background:#fff;outline:none}.admin-box button{margin-top:13px;background:var(--teal);color:#fff;border-radius:11px;padding:10px 17px}.admin-box button:disabled{opacity:.6}.admin-message{min-height:26px;margin-top:9px;color:var(--teal);font-size:13px;white-space:pre-line}.admin-warning{background:#fff7e9;border-right:4px solid var(--gold);padding:13px 16px;border-radius:12px;color:#715f3d;font-size:14px;margin:14px 0}@media(max-width:650px){.admin-grid{grid-template-columns:1fr}.admin-panel{padding:16px}}
 </style></head><body>
 <header class="topbar"><div class="shell" style="display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap"><div class="brand"><div class="mark">✦</div><div><strong>بنك الخير للتنمية المستدامة</strong><small>مكتبة المعرفة المؤسسية · دليل فريق العمل</small></div></div><nav class="nav" id="nav"></nav></div></header>
 <main class="shell"><div id="view"></div><footer class="footer"><span>بنك الخير للتنمية المستدامة · المعرفة مسؤولية، والأثر أمانة.</span><span>المحتوى المرجعي: Portfolio 2026 · مع الالتزام بمراجعة أي معلومة غير مؤكدة.</span></footer></main>
@@ -72,8 +74,46 @@ let page="home",filter="الكل",searchTerm="";
 const navItems=[["home","الرئيسية","⌂"],["about","من نحن","✦"],["programs","برامجنا","🌱"],["campaigns","حملاتنا","💛"],["impact","أثرنا","♥"],["guide","دليل الفريق","☏"]];
 const programFilters=["الكل","صحي","تعليمي","غذائي","سكني","تكافلي","مجتمعي"];
 function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function nav(){ $("nav").innerHTML=navItems.map(([id,label,ic])=>'<button class="'+(page===id?'active':'')+'" onclick="go(\''+id+'\')">'+ic+' '+label+'</button>').join("")+(currentProfile?'<button class="logout-btn" onclick="logout()">تسجيل الخروج</button>':'')}
-function go(p){page=p;filter="الكل";searchTerm="";nav();if(p==="home")home();else if(p==="about")about();else if(p==="programs")programs();else if(p==="campaigns")listing("الحملات والمبادرات","حملات ومبادرات صنعت فرقًا في حياة الناس","💛");else if(p==="impact")impact();else guide();window.scrollTo({top:0,behavior:"smooth"})}
+function nav(){ $("nav").innerHTML=navItems.map(([id,label,ic])=>'<button class="'+(page===id?'active':'')+'" onclick="go(\''+id+'\')">'+ic+' '+label+'</button>').join("")+(currentProfile?.role==="manager"?'<button class="'+(page==="admin"?"active":"")+'" onclick="go(\'admin\')">⚙ إدارة الموظفين</button>':'')+(currentProfile?'<button class="logout-btn" onclick="logout()">تسجيل الخروج</button>':'')}
+function go(p){page=p;filter="الكل";searchTerm="";nav();if(p==="home")home();else if(p==="about")about();else if(p==="programs")programs();else if(p==="campaigns")listing("الحملات والمبادرات","حملات ومبادرات صنعت فرقًا في حياة الناس","💛");else if(p==="impact")impact();else if(p==="admin")adminPanel();else guide();window.scrollTo({top:0,behavior:"smooth"})}
+
+function adminPanel(){
+ if(currentProfile?.role!=="manager"){go("home");return;}
+ $("view").innerHTML='<div class="section-head"><div><div class="accent-line"></div><h2>إدارة الموظفين</h2><p>إنشاء حسابات فريق العمل وإدارة الوصول إليها</p></div></div><section class="admin-panel"><div class="admin-grid"><form class="admin-box" onsubmit="createEmployee(event)"><h3>إضافة موظفة جديدة</h3><p>أنشئي حساب دخول باسم الموظفة وكلمة مرور مؤقتة لا تقل عن 12 حرفًا.</p><label for="empName">الاسم بالكامل</label><input id="empName" required maxlength="100" placeholder="اسم الموظفة"><label for="empUsername">اسم المستخدم</label><input id="empUsername" required minlength="3" maxlength="30" pattern="[A-Za-z0-9._-]+" placeholder="مثال: esraa.ahmed"><label for="empPassword">كلمة المرور المؤقتة</label><input id="empPassword" type="password" required minlength="12" autocomplete="new-password" placeholder="12 حرفًا على الأقل"><button type="submit">إنشاء الحساب</button><div id="createEmployeeMessage" class="admin-message"></div></form><div class="admin-box"><h3>إيقاف حساب موظفة</h3><p>أدخلي معرّف الحساب (User ID) للموظفة لإيقاف دخولها.</p><label for="deactivateUserId">معرّف الحساب</label><input id="deactivateUserId" placeholder="UUID الخاص بالحساب"><button type="button" onclick="employeeAction(\'deactivate\')">إيقاف الحساب</button><div id="deactivateMessage" class="admin-message"></div></div><div class="admin-box"><h3>إعادة تعيين كلمة المرور</h3><p>أدخلي معرّف الحساب وكلمة المرور الجديدة (12 حرفًا على الأقل).</p><label for="resetUserId">معرّف الحساب</label><input id="resetUserId" placeholder="UUID الخاص بالحساب"><label for="resetPassword">كلمة المرور الجديدة</label><input id="resetPassword" type="password" minlength="12" autocomplete="new-password" placeholder="12 حرفًا على الأقل"><button type="button" onclick="employeeAction(\'reset_password\')">تحديث كلمة المرور</button><div id="resetMessage" class="admin-message"></div></div></div><div class="admin-warning">ملاحظة: الإيقاف وإعادة التعيين يحتاجان معرّف حساب الموظفة؛ قائمة حسابات الفريق لم تُفعّل بعد في الخدمة الخلفية.</div></section>';
+}
+async function callEmployeeFunction(body){
+ const {data,error}=await sb.functions.invoke("manage-employees",{body});
+ if(error)throw new Error(error.message||"تعذر الاتصال بخدمة إدارة الموظفين.");
+ if(data?.error)throw new Error(data.error);
+ return data;
+}
+async function createEmployee(event){
+ event.preventDefault();
+ const form=event.currentTarget,btn=form.querySelector("button"),msg=$("createEmployeeMessage");
+ btn.disabled=true;msg.textContent="جارٍ إنشاء الحساب...";
+ try{
+  const result=await callEmployeeFunction({action:"create",full_name:$("empName").value.trim(),username:$("empUsername").value.trim(),password:$("empPassword").value});
+  msg.textContent="تم إنشاء الحساب بنجاح."+(result?.user_id?"\nمعرّف الحساب: "+result.user_id:"");
+  form.reset();
+ }catch(e){msg.textContent="لم يتم إنشاء الحساب: "+e.message;}
+ finally{btn.disabled=false;}
+}
+async function employeeAction(action){
+ const isDeactivate=action==="deactivate";
+ const id=$(isDeactivate?"deactivateUserId":"resetUserId").value.trim();
+ const msg=$(isDeactivate?"deactivateMessage":"resetMessage");
+ if(!id){msg.textContent="اكتبي معرّف الحساب أولًا.";return;}
+ if(!isDeactivate&&$("resetPassword").value.length<12){msg.textContent="كلمة المرور لازم تكون 12 حرفًا على الأقل.";return;}
+ if(!confirm(isDeactivate?"تأكيد إيقاف هذا الحساب؟":"تأكيد تغيير كلمة مرور هذا الحساب؟"))return;
+ msg.textContent="جارٍ تنفيذ الطلب...";
+ try{
+  const body=isDeactivate?{action:"deactivate",user_id:id}:{action:"reset_password",user_id:id,password:$("resetPassword").value};
+  await callEmployeeFunction(body);
+  msg.textContent=isDeactivate?"تم إيقاف الحساب.":"تم تحديث كلمة المرور.";
+  if(!isDeactivate)$("resetPassword").value="";
+ }catch(e){msg.textContent="تعذر تنفيذ الطلب: "+e.message;}
+}
+
 function stats(){return '<div class="quickstats"><div class="stat"><b>2022</b><span>عام تأسيس المؤسسة</span></div><div class="stat"><b>4</b><span>محاور للأمان المجتمعي</span></div><div class="stat"><b>5,000</b><span>وجبة في مبادرة سكة خير</span></div><div class="stat"><b>5</b><span>محافظات شملتها المبادرة</span></div></div>'}
 function tile(icon,title,desc,action,count){return '<button class="tile" onclick="'+action+'"><span class="symbol">'+icon+'</span><h3>'+title+'</h3><p>'+desc+'</p>'+(count?'<span class="count">'+count+'</span>':'')+'</button>'}
 function home(){$("view").innerHTML='<section class="hero"><div class="hero-copy"><div class="kicker">معًا نصنع أثرًا يدوم</div><h1>كل معلومة وراءها حكاية خير</h1><p>مرجع واحد يساعد فريق بنك الخير على فهم رسالتنا، والتعرّف على برامجنا، وتقديم المعلومة للناس بصدق ودفء واحترام.</p><div class="searchbar"><input id="searchHome" placeholder="ابحث عن برنامج أو حملة أو خدمة أو كلمة..." onkeydown="if(event.key===\'Enter\')doSearch()"><button onclick="doSearch()">ابحث في المكتبة</button></div><div class="hero-quote">"الخير مش مجرد مساعدة… الخير أمان وكرامة وفرصة لبداية أفضل."</div></div></section>'+stats()+'<div class="section-head"><div><div class="accent-line"></div><h2>ابدأ من هنا</h2><p>خمس وجهات أساسية بدل الزحمة وكثرة الأقسام</p></div></div><div class="tiles">'+tile("✦","من نحن","رسالة المؤسسة، رؤيتها، قيمها، ومجلس الأمناء","go(\'about\')","التعريف والحوكمة")+tile("🌱","برامجنا","الخدمات الصحية والتعليمية والغذائية والسكنية والتكافلية","go(\'programs\')","كل الأنشطة في مكان واحد")+tile("💛","حملاتنا","المبادرات والحملات الموسمية والشراكات","go(\'campaigns\')","الحملات والمبادرات")+tile("♥","أثرنا","نماذج من الإنجازات والأرقام كما وردت في الملف","go(\'impact\')","أثر بالأرقام")+tile("☏","دليل الفريق","مبادئ التواصل والرد على استفسارات العملاء","go(\'guide\')","مرجع عملي للـ Agent")+'</div><section class="warm-band"><div class="heart">♥</div><div><h3>كل رقم في المكتبة يمثل احتياجًا إنسانيًا وراءه أسرة أو طفل أو طالب.</h3><p>نحكي أثر العمل باحترام، ونحافظ على دقة الأرقام وكرامة الناس، من غير مبالغة أو وعود غير موثقة.</p></div></section>'}
