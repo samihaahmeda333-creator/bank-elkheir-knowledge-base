@@ -26,7 +26,7 @@ const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 let currentProfile=null;
 function showLogin(message=""){
   $("nav").classList.add("hidden");
-  $("view").innerHTML='<section class="login-wrap"><div class="login-card"><div class="login-mark">✦</div><div class="login-kicker">مساحة داخلية آمنة</div><h1>أهلًا بيك في مكتبة بنك الخير</h1><p>سجّل الدخول بحساب المؤسسة للوصول إلى مكتبة المعرفة.</p><form id="loginForm" onsubmit="login(event)"><label for="loginEmail">البريد الإلكتروني المسجل للحساب</label><input id="loginEmail" type="email" autocomplete="username" required placeholder="أدخل البريد الإلكتروني"><label for="loginPassword">كلمة المرور</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="أدخل كلمة المرور"><button class="primary login-submit" type="submit">تسجيل الدخول</button><div id="loginMessage" class="login-message">'+safe(message)+'</div></form><small>إذا لم تتمكن من الدخول، تواصل مع مسؤول المكتبة.</small></div></section>';
+  $("view").innerHTML='<section class="login-wrap"><div class="login-card"><div class="login-mark">✦</div><div class="login-kicker">مساحة داخلية آمنة</div><h1>أهلًا بيك في مكتبة بنك الخير</h1><p>سجّل الدخول بحساب المؤسسة للوصول إلى مكتبة المعرفة.</p><form id="loginForm" onsubmit="login(event)"><label for="loginEmail">البريد الإلكتروني أو اسم المستخدم</label><input id="loginEmail" type="text" autocomplete="username" required placeholder="أدخل البريد الإلكتروني أو اسم المستخدم"><label for="loginPassword">كلمة المرور</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="أدخل كلمة المرور"><button class="primary login-submit" type="submit">تسجيل الدخول</button><div id="loginMessage" class="login-message">'+safe(message)+'</div></form><small>إذا لم تتمكن من الدخول، تواصل مع مسؤول المكتبة.</small></div></section>';
 }
 async function login(event){
   event.preventDefault();
@@ -34,8 +34,9 @@ async function login(event){
   const msg=$("loginMessage");
   btn.disabled=true;btn.textContent="جارٍ التحقق...";
   msg.textContent="";
-  const email=$("loginEmail").value.trim();
+  const loginId=$("loginEmail").value.trim();
   const password=$("loginPassword").value;
+  const email=loginId.includes("@")?loginId:`${loginId.toLowerCase()}@employees.bankelkheir.invalid`;
   const {data,error}=await sb.auth.signInWithPassword({email,password});
   if(error){btn.disabled=false;btn.textContent="تسجيل الدخول";msg.textContent="تعذر تسجيل الدخول. راجع البريد الإلكتروني وكلمة المرور.";return}
   await loadPrivateLibrary(data.user);
