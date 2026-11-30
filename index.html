@@ -1,3 +1,4 @@
+```
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>بنك الخير للتنمية المستدامة | مكتبة المعرفة</title>
@@ -36,7 +37,8 @@ async function login(event){
   msg.textContent="";
   const loginId=$("loginEmail").value.trim();
   const password=$("loginPassword").value;
-  const email=loginId.includes("@")?loginId:`${loginId.toLowerCase()}@employees.bankelkheir.invalid`;
+  const normalizedUsername=loginId.toLowerCase().replace(/\s+/g,".");
+  const email=loginId.includes("@")?loginId:`${normalizedUsername}@employees.bankelkheir.invalid`;
   const {data,error}=await sb.auth.signInWithPassword({email,password});
   if(error){btn.disabled=false;btn.textContent="تسجيل الدخول";msg.textContent="تعذر تسجيل الدخول. راجع البريد الإلكتروني وكلمة المرور.";return}
   await loadPrivateLibrary(data.user);
@@ -130,3 +132,4 @@ function openArticle(i){const x=A[i];page="detail";nav();const back=x.cat==="ع�
 function doSearch(){const q=($("searchHome")?.value||"").trim().toLowerCase();if(!q)return;const hits=A.filter(x=>(x.title+" "+x.lead+" "+x.body+" "+x.metrics+" "+x.cat+" "+x.tags).toLowerCase().includes(q));page="search";nav();$("view").innerHTML='<div class="section-head"><div><div class="accent-line"></div><h2>نتائج البحث</h2><p>بحث عن: '+safe(q)+' · '+hits.length+' نتيجة</p></div><button class="back" onclick="go(\'home\')">الرئيسية</button></div><div class="cards">'+(hits.length?hits.map(card).join(""):'<div class="empty">ملقيناش نتيجة مطابقة. جرّب كلمة مختلفة.</div>')+'</div>';window.scrollTo({top:0,behavior:"smooth"})}
 initAuth();
 </script></body></html>
+```
