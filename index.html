@@ -52,7 +52,7 @@ async function loadPrivateLibrary(user){
   if(libraryError||!library?.payload||!Array.isArray(library.payload.articles)){
     await sb.auth.signOut();DB=null;A=[];currentProfile=null;showLogin("تعذر تحميل مكتبة المعرفة. حاول مرة أخرى أو تواصل مع المسؤول.");return;
   }
-  currentProfile=profile;DB=library.payload;A=DB.articles;
+  currentProfile=profile;DB=library.payload;A=DB.articles;addPreparedCampaigns();
   $("nav").classList.remove("hidden");
   nav();home();
 }
@@ -70,13 +70,25 @@ async function loadPublicLibrary(){
     $("view").innerHTML='<div class="empty">تعذر تحميل المكتبة الآن. يرجى المحاولة لاحقًا أو التواصل مع المسؤول.</div>';
     return;
   }
-  currentProfile=null;DB=library.payload;A=DB.articles;page="home";
+  currentProfile=null;DB=library.payload;A=DB.articles;addPreparedCampaigns();page="home";
   $("nav").classList.remove("hidden");nav();home();
 }
 async function initAuth(){
   const {data,error}=await sb.auth.getSession();
   if(!error&&data?.session?.user)await loadPrivateLibrary(data.session.user);
   else await loadPublicLibrary();
+}
+
+function addPreparedCampaigns(){
+  const campaign={
+    cat:"الحملات والمبادرات",
+    title:"أمل لإغاثة أهالي غزة",
+    source:"حملة أمل لإغاثة أهالي غزة – ملف مراجعة بعد التعديل",
+    lead:"مساهمتك الفردية تصنع فرقًا حقيقيًا في حياة الأسر المتضررة في غزة. أمل منك.. حياة ليهم.",
+    body:"سهم المشاركة في الحملة: 1,000 جنيه.\nمتاح التبرع بأي مبلغ.\n\nالمياه والمواد الغذائية:\nكرتونة المياه: 500 جنيه.\nكرتونة الغذاء: 540 جنيه.\nسهم المشاركة في المياه والغذاء: 500 جنيه.\n\nالرعاية الصحية:\nكرتونة المستلزمات الطبية والأدوية: 500 جنيه.\nسهم المشاركة في الدواء: 500 جنيه.\n\nالأغطية والبطاطين:\nالبطانية: 535 جنيه.\nاللحاف: 355 جنيه.\nسهم المشاركة في الدفء: 500 جنيه.\n\nكل مساهمة، مهما كانت قيمتها، تساعد في دعم الاستجابة الإنسانية.",
+    tags:"غزة، إغاثة، مياه، غذاء، أدوية، مستلزمات طبية، بطاطين، لحاف، تبرع"
+  };
+  if(!A.some(x=>x.title===campaign.title&&x.cat==="الحملات والمبادرات"))A.push(campaign);
 }
 
 let DB=null;
