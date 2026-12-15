@@ -1,4 +1,3 @@
-```
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>بنك الخير للتنمية المستدامة | مكتبة المعرفة</title>
@@ -27,7 +26,7 @@ const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 let currentProfile=null;
 function showLogin(message=""){
   $("nav").classList.add("hidden");
-  $("view").innerHTML='<section class="login-wrap"><div class="login-card"><div class="login-mark">✦</div><div class="login-kicker">مساحة داخلية آمنة</div><h1>أهلًا بيك في مكتبة بنك الخير</h1><p>سجّل الدخول بحساب المؤسسة للوصول إلى مكتبة المعرفة.</p><form id="loginForm" onsubmit="login(event)"><label for="loginEmail">البريد الإلكتروني أو اسم المستخدم</label><input id="loginEmail" type="text" autocomplete="username" required placeholder="أدخل البريد الإلكتروني أو اسم المستخدم"><label for="loginPassword">كلمة المرور</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="أدخل كلمة المرور"><button class="primary login-submit" type="submit">تسجيل الدخول</button><div id="loginMessage" class="login-message">'+safe(message)+'</div></form><small>إذا لم تتمكن من الدخول، تواصل مع مسؤول المكتبة.</small></div></section>';
+  $("view").innerHTML='<section class="login-wrap"><div class="login-card"><div class="login-mark">✦</div><div class="login-kicker">دخول الإدارة</div><h1>إدارة مكتبة بنك الخير</h1><p>تسجيل الدخول مخصص لمدير المكتبة فقط.</p><form id="loginForm" onsubmit="login(event)"><label for="loginEmail">البريد الإلكتروني أو اسم المستخدم</label><input id="loginEmail" type="text" autocomplete="username" required placeholder="أدخل البريد الإلكتروني أو اسم المستخدم"><label for="loginPassword">كلمة المرور</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="أدخل كلمة المرور"><button class="primary login-submit" type="submit">تسجيل الدخول</button><div id="loginMessage" class="login-message">'+safe(message)+'</div></form><button type="button" class="back" style="width:100%;margin-top:12px" onclick="loadPublicLibrary()">العودة إلى المكتبة العامة</button><small>للدخول إلى الإدارة، استخدم حساب المدير.</small></div></section>';
 }
 async function login(event){
   event.preventDefault();
@@ -46,8 +45,8 @@ async function login(event){
 async function loadPrivateLibrary(user){
   $("view").innerHTML='<div class="login-loading">جارٍ التحقق من صلاحية الحساب وتحميل المكتبة...</div>';
   const {data:profile,error:profileError}=await sb.from("profiles").select("full_name,role,is_active").eq("id",user.id).single();
-  if(profileError||!profile||profile.is_active!==true||!["manager","employee"].includes(profile.role)){
-    await sb.auth.signOut();DB=null;A=[];currentProfile=null;showLogin("هذا الحساب غير مفعل أو غير مصرح له بالدخول. تواصل مع مسؤول المكتبة.");return;
+  if(profileError||!profile||profile.is_active!==true||profile.role!=="manager"){
+    await sb.auth.signOut();DB=null;A=[];currentProfile=null;showLogin("هذا الحساب غير مفعل أو ليس حساب مدير المكتبة.");return;
   }
   const {data:library,error:libraryError}=await sb.from("knowledge_library").select("payload").eq("id",1).single();
   if(libraryError||!library?.payload||!Array.isArray(library.payload.articles)){
@@ -62,12 +61,22 @@ async function logout(){
   $("nav").innerHTML="";$("nav").classList.add("hidden");
   DB=null;A=[];currentProfile=null;page="home";
   await sb.auth.signOut();
-  showLogin("تم تسجيل الخروج.");
+  await loadPublicLibrary();
+}
+async function loadPublicLibrary(){
+  $("view").innerHTML='<div class="login-loading">جارٍ تحميل مكتبة المعرفة...</div>';
+  const {data:library,error}=await sb.from("knowledge_library").select("payload").eq("id",1).single();
+  if(error||!library?.payload||!Array.isArray(library.payload.articles)){
+    $("view").innerHTML='<div class="empty">تعذر تحميل المكتبة الآن. يرجى المحاولة لاحقًا أو التواصل مع المسؤول.</div>';
+    return;
+  }
+  currentProfile=null;DB=library.payload;A=DB.articles;page="home";
+  $("nav").classList.remove("hidden");nav();home();
 }
 async function initAuth(){
-  showLogin();
   const {data,error}=await sb.auth.getSession();
   if(!error&&data?.session?.user)await loadPrivateLibrary(data.session.user);
+  else await loadPublicLibrary();
 }
 
 let DB=null;
@@ -77,7 +86,7 @@ let page="home",filter="الكل",searchTerm="";
 const navItems=[["home","الرئيسية","⌂"],["about","من نحن","✦"],["programs","برامجنا","🌱"],["humanitarian","حالات إنسانية","♥"],["campaigns","حملاتنا","💛"],["impact","أثرنا","♥"],["guide","دليل الفريق","☏"]];
 const programFilters=["الكل","صحي","تعليمي","غذائي","سكني","تكافلي","مجتمعي"];
 function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function nav(){ $("nav").innerHTML=navItems.map(([id,label,ic])=>'<button class="'+(page===id?'active':'')+'" onclick="go(\''+id+'\')">'+ic+' '+label+'</button>').join("")+(currentProfile?.role==="manager"?'<button class="'+(page==="admin"?"active":"")+'" onclick="go(\'admin\')">⚙ إدارة الموظفين</button>':'')+(currentProfile?'<button class="logout-btn" onclick="logout()">تسجيل الخروج</button>':'')}
+function nav(){ $("nav").innerHTML=navItems.map(([id,label,ic])=>'<button class="'+(page===id?'active':'')+'" onclick="go(\''+id+'\')">'+ic+' '+label+'</button>').join("")+(currentProfile?.role==="manager"?'<button class="'+(page==="admin"?"active":"")+'" onclick="go(\'admin\')">⚙ إدارة الموظفين</button>':'')+(currentProfile?'<button class="logout-btn" onclick="logout()">تسجيل الخروج</button>':'<button onclick="showLogin()">دخول الإدارة</button>')}
 function go(p){page=p;filter="الكل";searchTerm="";nav();if(p==="home")home();else if(p==="about")about();else if(p==="programs")programs();else if(p==="humanitarian")listing("حالات إنسانية","حالات إنسانية تحتاج دعمك","♥");else if(p==="campaigns")listing("الحملات والمبادرات","حملات ومبادرات صنعت فرقًا في حياة الناس","💛");else if(p==="impact")impact();else if(p==="admin")adminPanel();else guide();window.scrollTo({top:0,behavior:"smooth"})}
 
 function adminPanel(){
@@ -132,4 +141,3 @@ function openArticle(i){const x=A[i];page="detail";nav();const back=x.cat==="ع�
 function doSearch(){const q=($("searchHome")?.value||"").trim().toLowerCase();if(!q)return;const hits=A.filter(x=>(x.title+" "+x.lead+" "+x.body+" "+x.metrics+" "+x.cat+" "+x.tags).toLowerCase().includes(q));page="search";nav();$("view").innerHTML='<div class="section-head"><div><div class="accent-line"></div><h2>نتائج البحث</h2><p>بحث عن: '+safe(q)+' · '+hits.length+' نتيجة</p></div><button class="back" onclick="go(\'home\')">الرئيسية</button></div><div class="cards">'+(hits.length?hits.map(card).join(""):'<div class="empty">ملقيناش نتيجة مطابقة. جرّب كلمة مختلفة.</div>')+'</div>';window.scrollTo({top:0,behavior:"smooth"})}
 initAuth();
 </script></body></html>
-```
